@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LangApp - Alemán Estructurado</title>
+  <style>
+    /* === VARIABLES === */
+    :root {
+      --color-primary: #2563eb;
+      --color-correct: #10b981;
+      --color-incorrect: #ef4444;
+      --color-bg: #f9fafb;
+      --color-card: #ffffff;
+      --color-text: #111827;
+      --color-text-muted: #6b7280;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 2rem;
+      --border-radius: 8px;
+    }
+
+    /* === BASE STYLES === */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      padding-bottom: 2rem;
+    }
+
+    /* === LAYOUT === */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--spacing-md);
+    }
+
+    /* === HEADER === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-lg);
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    #toggle-reveal {
+      padding: var(--spacing-sm) var(--spacing-md);
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: opacity 0.2s;
+    }
+
+    #toggle-reveal:hover {
+      opacity: 0.9;
+    }
+
+    /* === ERROR STATE === */
+    .error-message {
+      background: #fee;
+      border: 2px solid var(--color-incorrect);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin: var(--spacing-lg) 0;
+      color: var(--color-incorrect);
+      text-align: center;
+    }
+
+    /* === MOBILE LAYOUT (default) === */
+    .vocabulary-grid {
+      display: block;
+    }
+
+    .category {
+      background: var(--color-card);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .category.hidden {
+      display: none;
+    }
+
+    .category h2 {
+      font-size: 1.25rem;
+      margin-bottom: var(--spacing-md);
+      color: var(--color-primary);
+    }
+
+    .mobile-tabs {
+      display: flex;
+      justify-content: space-around;
+      gap: var(--spacing-sm);
+      margin-bottom: var(--spacing-md);
+      position: sticky;
+      top: 0;
+      background: var(--color-bg);
+      padding: var(--spacing-sm) 0;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: var(--spacing-sm);
+      background: var(--color-card);
+      border: 2px solid transparent;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: white;
+    }
+
+    /* === CARD BASE STYLES === */
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .word-target {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .word-target.revealed {
+      color: var(--color-primary);
+    }
+
+    .word-target.hidden {
+      color: transparent;
+      user-select: none;
+      background: linear-gradient(90deg, #d1d5db 0%, #9ca3af 50%, #d1d5db 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+      border-radius: 4px;
+      display: inline-block;
+      min-width: 120px;
+      height: 1.5rem;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .gender-indicator {
+      font-weight: 700;
+      color: var(--color-text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .input-group {
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: var(--spacing-sm);
+      border: 2px solid #e5e7eb;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    .input-group input.correct {
+      border-color: var(--color-correct);
+      background: #f0fdf4;
+    }
+
+    .input-group input.incorrect {
+      border-color: var(--color-incorrect);
+      background: #fef2f2;
+    }
+
+    .feedback {
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+      min-height: 1.25rem;
+    }
+
+    .feedback.correct {
+      color: var(--color-correct);
+    }
+
+    .feedback.incorrect {
+      color: var(--color-incorrect);
+    }
+
+    /* === VERB CARDS === */
+    .verb-card {
+      border: 1px solid #e5e7eb;
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .verb-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .tense-section {
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .tense-section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .tense-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: var(--spacing-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .conjugation-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--spacing-sm);
+      align-items: center;
+    }
+
+    .pronoun-label {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      min-width: 80px;
+    }
+
+    /* === TABLET BREAKPOINT (768px+) === */
+    @media (min-width: 768px) {
+      .mobile-tabs {
+        display: none;
+      }
+
+      .vocabulary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-md);
+      }
+
+      .category {
+        display: block !important;
+      }
+
+      .category[data-category="verbs"] {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* === DESKTOP BREAKPOINT (1024px+) === */
+    @media (min-width: 1024px) {
+      .vocabulary-grid {
+        grid-template-columns: 1fr 1fr 2fr;
+      }
+
+      .category[data-category="verbs"] {
+        grid-column: auto;
+      }
+
+      .verb-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-md);
+      }
+    }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      margin-top: var(--spacing-lg);
+      padding-top: var(--spacing-lg);
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Alemán - Semana <span id="week-number"></span></h1>
+      <button id="toggle-reveal">Mostrar Palabras</button>
+    </header>
+
+    <main id="main-content">
+      <!-- Content will be injected by JavaScript -->
+    </main>
+
+    <footer>
+      <p>Práctica semanal de vocabulario alemán</p>
+    </footer>
+  </div>
+
+  <script>
+    // === VOCABULARY DATA ===
+    // TODO: Replace with curated high-frequency German vocabulary
+    const VOCABULARY = [
+      {
+        week: 1,
+        nouns: [
+          { german: "Haus", spanish: "casa", gender: "das" },
+          { german: "Tisch", spanish: "mesa", gender: "der" },
+          { german: "Frau", spanish: "mujer", gender: "die" },
+          { german: "Mann", spanish: "hombre", gender: "der" },
+          { german: "Kind", spanish: "niño/niña", gender: "das" }
+        ],
+        adjectives: [
+          { german: "groß", spanish: "grande" },
+          { german: "klein", spanish: "pequeño" },
+          { german: "gut", spanish: "bueno" },
+          { german: "schlecht", spanish: "malo" },
+          { german: "neu", spanish: "nuevo" }
+        ],
+        verbs: [
+          {
+            infinitive: "sein",
+            spanish: "ser/estar",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "bin" },
+                { pronoun: "du", form: "bist" },
+                { pronoun: "er/sie/es", form: "ist" },
+                { pronoun: "wir", form: "sind" },
+                { pronoun: "ihr", form: "seid" },
+                { pronoun: "sie/Sie", form: "sind" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde sein" },
+                { pronoun: "du", form: "wirst sein" },
+                { pronoun: "er/sie/es", form: "wird sein" },
+                { pronoun: "wir", form: "werden sein" },
+                { pronoun: "ihr", form: "werdet sein" },
+                { pronoun: "sie/Sie", form: "werden sein" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "bin gewesen" },
+                { pronoun: "du", form: "bist gewesen" },
+                { pronoun: "er/sie/es", form: "ist gewesen" },
+                { pronoun: "wir", form: "sind gewesen" },
+                { pronoun: "ihr", form: "seid gewesen" },
+                { pronoun: "sie/Sie", form: "sind gewesen" }
+              ]
+            }
+          },
+          {
+            infinitive: "haben",
+            spanish: "tener",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "habe" },
+                { pronoun: "du", form: "hast" },
+                { pronoun: "er/sie/es", form: "hat" },
+                { pronoun: "wir", form: "haben" },
+                { pronoun: "ihr", form: "habt" },
+                { pronoun: "sie/Sie", form: "haben" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde haben" },
+                { pronoun: "du", form: "wirst haben" },
+                { pronoun: "er/sie/es", form: "wird haben" },
+                { pronoun: "wir", form: "werden haben" },
+                { pronoun: "ihr", form: "werdet haben" },
+                { pronoun: "sie/Sie", form: "werden haben" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gehabt" },
+                { pronoun: "du", form: "hast gehabt" },
+                { pronoun: "er/sie/es", form: "hat gehabt" },
+                { pronoun: "wir", form: "haben gehabt" },
+                { pronoun: "ihr", form: "habt gehabt" },
+                { pronoun: "sie/Sie", form: "haben gehabt" }
+              ]
+            }
+          },
+          {
+            infinitive: "gehen",
+            spanish: "ir",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "gehe" },
+                { pronoun: "du", form: "gehst" },
+                { pronoun: "er/sie/es", form: "geht" },
+                { pronoun: "wir", form: "gehen" },
+                { pronoun: "ihr", form: "geht" },
+                { pronoun: "sie/Sie", form: "gehen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde gehen" },
+                { pronoun: "du", form: "wirst gehen" },
+                { pronoun: "er/sie/es", form: "wird gehen" },
+                { pronoun: "wir", form: "werden gehen" },
+                { pronoun: "ihr", form: "werdet gehen" },
+                { pronoun: "sie/Sie", form: "werden gehen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "bin gegangen" },
+                { pronoun: "du", form: "bist gegangen" },
+                { pronoun: "er/sie/es", form: "ist gegangen" },
+                { pronoun: "wir", form: "sind gegangen" },
+                { pronoun: "ihr", form: "seid gegangen" },
+                { pronoun: "sie/Sie", form: "sind gegangen" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        week: 2,
+        nouns: [
+          { german: "Buch", spanish: "libro", gender: "das" },
+          { german: "Stadt", spanish: "ciudad", gender: "die" },
+          { german: "Tag", spanish: "día", gender: "der" },
+          { german: "Nacht", spanish: "noche", gender: "die" },
+          { german: "Auto", spanish: "coche", gender: "das" }
+        ],
+        adjectives: [
+          { german: "alt", spanish: "viejo" },
+          { german: "jung", spanish: "joven" },
+          { german: "schön", spanish: "hermoso" },
+          { german: "hässlich", spanish: "feo" },
+          { german: "schnell", spanish: "rápido" }
+        ],
+        verbs: [
+          {
+            infinitive: "machen",
+            spanish: "hacer",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "mache" },
+                { pronoun: "du", form: "machst" },
+                { pronoun: "er/sie/es", form: "macht" },
+                { pronoun: "wir", form: "machen" },
+                { pronoun: "ihr", form: "macht" },
+                { pronoun: "sie/Sie", form: "machen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde machen" },
+                { pronoun: "du", form: "wirst machen" },
+                { pronoun: "er/sie/es", form: "wird machen" },
+                { pronoun: "wir", form: "werden machen" },
+                { pronoun: "ihr", form: "werdet machen" },
+                { pronoun: "sie/Sie", form: "werden machen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gemacht" },
+                { pronoun: "du", form: "hast gemacht" },
+                { pronoun: "er/sie/es", form: "hat gemacht" },
+                { pronoun: "wir", form: "haben gemacht" },
+                { pronoun: "ihr", form: "habt gemacht" },
+                { pronoun: "sie/Sie", form: "haben gemacht" }
+              ]
+            }
+          },
+          {
+            infinitive: "kommen",
+            spanish: "venir",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "komme" },
+                { pronoun: "du", form: "kommst" },
+                { pronoun: "er/sie/es", form: "kommt" },
+                { pronoun: "wir", form: "kommen" },
+                { pronoun: "ihr", form: "kommt" },
+                { pronoun: "sie/Sie", form: "kommen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde kommen" },
+                { pronoun: "du", form: "wirst kommen" },
+                { pronoun: "er/sie/es", form: "wird kommen" },
+                { pronoun: "wir", form: "werden kommen" },
+                { pronoun: "ihr", form: "werdet kommen" },
+                { pronoun: "sie/Sie", form: "werden kommen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "bin gekommen" },
+                { pronoun: "du", form: "bist gekommen" },
+                { pronoun: "er/sie/es", form: "ist gekommen" },
+                { pronoun: "wir", form: "sind gekommen" },
+                { pronoun: "ihr", form: "seid gekommen" },
+                { pronoun: "sie/Sie", form: "sind gekommen" }
+              ]
+            }
+          },
+          {
+            infinitive: "sagen",
+            spanish: "decir",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "sage" },
+                { pronoun: "du", form: "sagst" },
+                { pronoun: "er/sie/es", form: "sagt" },
+                { pronoun: "wir", form: "sagen" },
+                { pronoun: "ihr", form: "sagt" },
+                { pronoun: "sie/Sie", form: "sagen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde sagen" },
+                { pronoun: "du", form: "wirst sagen" },
+                { pronoun: "er/sie/es", form: "wird sagen" },
+                { pronoun: "wir", form: "werden sagen" },
+                { pronoun: "ihr", form: "werdet sagen" },
+                { pronoun: "sie/Sie", form: "werden sagen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gesagt" },
+                { pronoun: "du", form: "hast gesagt" },
+                { pronoun: "er/sie/es", form: "hat gesagt" },
+                { pronoun: "wir", form: "haben gesagt" },
+                { pronoun: "ihr", form: "habt gesagt" },
+                { pronoun: "sie/Sie", form: "haben gesagt" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        week: 3,
+        nouns: [
+          { german: "Wasser", spanish: "agua", gender: "das" },
+          { german: "Welt", spanish: "mundo", gender: "die" },
+          { german: "Zeit", spanish: "tiempo", gender: "die" },
+          { german: "Hand", spanish: "mano", gender: "die" },
+          { german: "Auge", spanish: "ojo", gender: "das" }
+        ],
+        adjectives: [
+          { german: "lang", spanish: "largo" },
+          { german: "kurz", spanish: "corto" },
+          { german: "dunkel", spanish: "oscuro" },
+          { german: "hell", spanish: "claro" },
+          { german: "warm", spanish: "caliente" }
+        ],
+        verbs: [
+          {
+            infinitive: "können",
+            spanish: "poder",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "kann" },
+                { pronoun: "du", form: "kannst" },
+                { pronoun: "er/sie/es", form: "kann" },
+                { pronoun: "wir", form: "können" },
+                { pronoun: "ihr", form: "könnt" },
+                { pronoun: "sie/Sie", form: "können" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde können" },
+                { pronoun: "du", form: "wirst können" },
+                { pronoun: "er/sie/es", form: "wird können" },
+                { pronoun: "wir", form: "werden können" },
+                { pronoun: "ihr", form: "werdet können" },
+                { pronoun: "sie/Sie", form: "werden können" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gekonnt" },
+                { pronoun: "du", form: "hast gekonnt" },
+                { pronoun: "er/sie/es", form: "hat gekonnt" },
+                { pronoun: "wir", form: "haben gekonnt" },
+                { pronoun: "ihr", form: "habt gekonnt" },
+                { pronoun: "sie/Sie", form: "haben gekonnt" }
+              ]
+            }
+          },
+          {
+            infinitive: "wollen",
+            spanish: "querer",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "will" },
+                { pronoun: "du", form: "willst" },
+                { pronoun: "er/sie/es", form: "will" },
+                { pronoun: "wir", form: "wollen" },
+                { pronoun: "ihr", form: "wollt" },
+                { pronoun: "sie/Sie", form: "wollen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde wollen" },
+                { pronoun: "du", form: "wirst wollen" },
+                { pronoun: "er/sie/es", form: "wird wollen" },
+                { pronoun: "wir", form: "werden wollen" },
+                { pronoun: "ihr", form: "werdet wollen" },
+                { pronoun: "sie/Sie", form: "werden wollen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gewollt" },
+                { pronoun: "du", form: "hast gewollt" },
+                { pronoun: "er/sie/es", form: "hat gewollt" },
+                { pronoun: "wir", form: "haben gewollt" },
+                { pronoun: "ihr", form: "habt gewollt" },
+                { pronoun: "sie/Sie", form: "haben gewollt" }
+              ]
+            }
+          },
+          {
+            infinitive: "sehen",
+            spanish: "ver",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "sehe" },
+                { pronoun: "du", form: "siehst" },
+                { pronoun: "er/sie/es", form: "sieht" },
+                { pronoun: "wir", form: "sehen" },
+                { pronoun: "ihr", form: "seht" },
+                { pronoun: "sie/Sie", form: "sehen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde sehen" },
+                { pronoun: "du", form: "wirst sehen" },
+                { pronoun: "er/sie/es", form: "wird sehen" },
+                { pronoun: "wir", form: "werden sehen" },
+                { pronoun: "ihr", form: "werdet sehen" },
+                { pronoun: "sie/Sie", form: "werden sehen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gesehen" },
+                { pronoun: "du", form: "hast gesehen" },
+                { pronoun: "er/sie/es", form: "hat gesehen" },
+                { pronoun: "wir", form: "haben gesehen" },
+                { pronoun: "ihr", form: "habt gesehen" },
+                { pronoun: "sie/Sie", form: "haben gesehen" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        week: 4,
+        nouns: [
+          { german: "Leben", spanish: "vida", gender: "das" },
+          { german: "Jahr", spanish: "año", gender: "das" },
+          { german: "Weg", spanish: "camino", gender: "der" },
+          { german: "Tür", spanish: "puerta", gender: "die" },
+          { german: "Fenster", spanish: "ventana", gender: "das" }
+        ],
+        adjectives: [
+          { german: "kalt", spanish: "frío" },
+          { german: "laut", spanish: "ruidoso" },
+          { german: "leise", spanish: "silencioso" },
+          { german: "hart", spanish: "duro" },
+          { german: "weich", spanish: "blando" }
+        ],
+        verbs: [
+          {
+            infinitive: "wissen",
+            spanish: "saber",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "weiß" },
+                { pronoun: "du", form: "weißt" },
+                { pronoun: "er/sie/es", form: "weiß" },
+                { pronoun: "wir", form: "wissen" },
+                { pronoun: "ihr", form: "wisst" },
+                { pronoun: "sie/Sie", form: "wissen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde wissen" },
+                { pronoun: "du", form: "wirst wissen" },
+                { pronoun: "er/sie/es", form: "wird wissen" },
+                { pronoun: "wir", form: "werden wissen" },
+                { pronoun: "ihr", form: "werdet wissen" },
+                { pronoun: "sie/Sie", form: "werden wissen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gewusst" },
+                { pronoun: "du", form: "hast gewusst" },
+                { pronoun: "er/sie/es", form: "hat gewusst" },
+                { pronoun: "wir", form: "haben gewusst" },
+                { pronoun: "ihr", form: "habt gewusst" },
+                { pronoun: "sie/Sie", form: "haben gewusst" }
+              ]
+            }
+          },
+          {
+            infinitive: "geben",
+            spanish: "dar",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "gebe" },
+                { pronoun: "du", form: "gibst" },
+                { pronoun: "er/sie/es", form: "gibt" },
+                { pronoun: "wir", form: "geben" },
+                { pronoun: "ihr", form: "gebt" },
+                { pronoun: "sie/Sie", form: "geben" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde geben" },
+                { pronoun: "du", form: "wirst geben" },
+                { pronoun: "er/sie/es", form: "wird geben" },
+                { pronoun: "wir", form: "werden geben" },
+                { pronoun: "ihr", form: "werdet geben" },
+                { pronoun: "sie/Sie", form: "werden geben" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe gegeben" },
+                { pronoun: "du", form: "hast gegeben" },
+                { pronoun: "er/sie/es", form: "hat gegeben" },
+                { pronoun: "wir", form: "haben gegeben" },
+                { pronoun: "ihr", form: "habt gegeben" },
+                { pronoun: "sie/Sie", form: "haben gegeben" }
+              ]
+            }
+          },
+          {
+            infinitive: "nehmen",
+            spanish: "tomar",
+            conjugations: {
+              present: [
+                { pronoun: "ich", form: "nehme" },
+                { pronoun: "du", form: "nimmst" },
+                { pronoun: "er/sie/es", form: "nimmt" },
+                { pronoun: "wir", form: "nehmen" },
+                { pronoun: "ihr", form: "nehmt" },
+                { pronoun: "sie/Sie", form: "nehmen" }
+              ],
+              future: [
+                { pronoun: "ich", form: "werde nehmen" },
+                { pronoun: "du", form: "wirst nehmen" },
+                { pronoun: "er/sie/es", form: "wird nehmen" },
+                { pronoun: "wir", form: "werden nehmen" },
+                { pronoun: "ihr", form: "werdet nehmen" },
+                { pronoun: "sie/Sie", form: "werden nehmen" }
+              ],
+              pastPerfect: [
+                { pronoun: "ich", form: "habe genommen" },
+                { pronoun: "du", form: "hast genommen" },
+                { pronoun: "er/sie/es", form: "hat genommen" },
+                { pronoun: "wir", form: "haben genommen" },
+                { pronoun: "ihr", form: "habt genommen" },
+                { pronoun: "sie/Sie", form: "haben genommen" }
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    // === STATE ===
+    let state = {
+      currentWeek: 0,
+      revealed: false
+    };
+
+    // Debounce timers map
+    const debounceTimers = new Map();
+
+    // === WEEK CALCULATION ===
+    function getCurrentWeekIndex() {
+      // Use today's date as deployment date (update this before actual deployment)
+      const startDate = new Date('2026-03-23');
+      const now = new Date();
+      const diffMs = now - startDate;
+      const diffWeeks = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000));
+      return diffWeeks % VOCABULARY.length;
+    }
+
+    // === STRING NORMALIZATION ===
+    function normalizeString(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+        // Uppercase special characters
+        .replace(/Ä/g, 'ae')
+        .replace(/Ö/g, 'oe')
+        .replace(/Ü/g, 'ue')
+        // Lowercase special characters
+        .replace(/ä/g, 'ae')
+        .replace(/ö/g, 'oe')
+        .replace(/ü/g, 'ue')
+        .replace(/ß/g, 'ss');
+    }
+
+    // === VALIDATION (with debouncing) ===
+    function validateInput(input) {
+      const userValue = normalizeString(input.value);
+      const correctAnswer = normalizeString(input.dataset.answer);
+      const feedbackEl = input.nextElementSibling;
+
+      if (!userValue) {
+        input.className = '';
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'feedback';
+        return;
+      }
+
+      if (userValue === correctAnswer) {
+        input.className = 'correct';
+        feedbackEl.textContent = '✓ Correcto';
+        feedbackEl.className = 'feedback correct';
+      } else {
+        input.className = 'incorrect';
+        feedbackEl.textContent = `✗ Incorrecto (esperado: ${input.dataset.answer})`;
+        feedbackEl.className = 'feedback incorrect';
+      }
+    }
+
+    function debouncedValidate(input) {
+      const inputId = input.dataset.validateId;
+
+      // Clear existing timer for this input
+      if (debounceTimers.has(inputId)) {
+        clearTimeout(debounceTimers.get(inputId));
+      }
+
+      // Set new timer (250ms delay)
+      const timer = setTimeout(() => {
+        validateInput(input);
+        debounceTimers.delete(inputId);
+      }, 250);
+
+      debounceTimers.set(inputId, timer);
+    }
+
+    // === RENDERING ===
+    function createWordCard(word, type, index) {
+      const hiddenClass = state.revealed ? 'revealed' : 'hidden';
+      const isNoun = type === 'noun';
+      const genderDisplay = isNoun ? `<span class="gender-indicator">${word.gender}</span> ` : '';
+      const germanAnswer = isNoun ? `${word.gender} ${word.german}` : word.german;
+
+      return `
+        <div class="card" data-type="${type}" data-index="${index}">
+          <div class="word-target ${hiddenClass}">
+            ${genderDisplay}${word.german}
+          </div>
+          <div class="input-group">
+            <label>Alemán${isNoun ? ' (con artículo)' : ''}:</label>
+            <input
+              type="text"
+              data-validate-id="${type}-${index}-german"
+              data-answer="${germanAnswer}"
+              placeholder="${isNoun ? 'das Haus' : 'groß'}"
+            />
+            <div class="feedback"></div>
+          </div>
+          <div class="word-target ${hiddenClass}">${word.spanish}</div>
+          <div class="input-group">
+            <label>Español:</label>
+            <input
+              type="text"
+              data-validate-id="${type}-${index}-spanish"
+              data-answer="${word.spanish}"
+              placeholder="${isNoun ? 'casa' : 'grande'}"
+            />
+            <div class="feedback"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createVerbCard(verb, index) {
+      const hiddenClass = state.revealed ? 'revealed' : 'hidden';
+
+      const renderConjugation = (tense, tenseLabel) => {
+        return `
+          <div class="tense-section">
+            <div class="tense-label">${tenseLabel}</div>
+            <div class="conjugation-grid">
+              ${verb.conjugations[tense].map((conj, conjIdx) => `
+                <span class="pronoun-label">${conj.pronoun}:</span>
+                <div>
+                  <div class="word-target ${hiddenClass}">${conj.form}</div>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      data-validate-id="verb-${index}-${tense}-${conjIdx}"
+                      data-answer="${conj.form}"
+                      placeholder="${conj.form}"
+                    />
+                    <div class="feedback"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="verb-card" data-type="verb" data-index="${index}">
+          <h3 class="word-target ${hiddenClass}">${verb.infinitive}</h3>
+          <p class="word-target ${hiddenClass}">${verb.spanish}</p>
+
+          <div class="input-group">
+            <label>Infinitivo (Alemán):</label>
+            <input
+              type="text"
+              data-validate-id="verb-${index}-infinitive"
+              data-answer="${verb.infinitive}"
+              placeholder="${verb.infinitive}"
+            />
+            <div class="feedback"></div>
+          </div>
+
+          ${renderConjugation('present', 'Presente')}
+          ${renderConjugation('future', 'Futuro')}
+          ${renderConjugation('pastPerfect', 'Pasado Perfecto')}
+        </div>
+      `;
+    }
+
+    function renderVocabulary(weekData) {
+      const nounsHtml = weekData.nouns.map((noun, idx) =>
+        createWordCard(noun, 'noun', idx)
+      ).join('');
+
+      const adjectivesHtml = weekData.adjectives.map((adj, idx) =>
+        createWordCard(adj, 'adjective', idx)
+      ).join('');
+
+      const verbsHtml = weekData.verbs.map((verb, idx) =>
+        createVerbCard(verb, idx)
+      ).join('');
+
+      return `
+        <nav class="mobile-tabs" id="mobile-tabs">
+          <button class="tab-btn active" data-tab="nouns">Sustantivos</button>
+          <button class="tab-btn" data-tab="adjectives">Adjetivos</button>
+          <button class="tab-btn" data-tab="verbs">Verbos</button>
+        </nav>
+
+        <div class="vocabulary-grid" id="vocab-container">
+          <section class="category" data-category="nouns">
+            <h2>Sustantivos (5)</h2>
+            <div class="word-list">${nounsHtml}</div>
+          </section>
+
+          <section class="category" data-category="adjectives">
+            <h2>Adjetivos (5)</h2>
+            <div class="word-list">${adjectivesHtml}</div>
+          </section>
+
+          <section class="category" data-category="verbs">
+            <h2>Verbos (3)</h2>
+            <div class="verb-list">${verbsHtml}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    // === EVENT HANDLERS ===
+    function attachEventListeners() {
+      // Input validation with debouncing
+      document.querySelectorAll('input[data-validate-id]').forEach(input => {
+        input.addEventListener('input', () => debouncedValidate(input));
+        input.addEventListener('blur', () => {
+          // Cancel debounce and validate immediately on blur
+          const inputId = input.dataset.validateId;
+          if (debounceTimers.has(inputId)) {
+            clearTimeout(debounceTimers.get(inputId));
+            debounceTimers.delete(inputId);
+          }
+          validateInput(input);
+        });
+      });
+
+      // Toggle reveal button
+      const toggleBtn = document.getElementById('toggle-reveal');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleReveal);
+      }
+
+      // Mobile tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+      });
+    }
+
+    function toggleReveal() {
+      state.revealed = !state.revealed;
+      const toggleBtn = document.getElementById('toggle-reveal');
+      toggleBtn.textContent = state.revealed ? 'Ocultar Palabras' : 'Mostrar Palabras';
+
+      document.querySelectorAll('.word-target').forEach(el => {
+        el.className = state.revealed ? 'word-target revealed' : 'word-target hidden';
+      });
+    }
+
+    function switchTab(tabName) {
+      // Update active tab button
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      // Show/hide categories
+      document.querySelectorAll('.category').forEach(category => {
+        const shouldShow = category.dataset.category === tabName;
+        category.classList.toggle('hidden', !shouldShow);
+      });
+    }
+
+    // === INITIALIZATION ===
+    function init() {
+      try {
+        state.currentWeek = getCurrentWeekIndex();
+        const weekData = VOCABULARY[state.currentWeek];
+
+        if (!weekData) {
+          throw new Error('No vocabulary data for current week');
+        }
+
+        document.getElementById('week-number').textContent = state.currentWeek + 1;
+
+        const mainContent = document.getElementById('main-content');
+        mainContent.innerHTML = renderVocabulary(weekData);
+
+        attachEventListeners();
+
+        // Mobile: show first tab by default
+        if (window.innerWidth < 768) {
+          switchTab('nouns');
+        }
+      } catch (error) {
+        console.error('Initialization error:', error);
+        const mainContent = document.getElementById('main-content');
+        mainContent.innerHTML = `
+          <div class="error-message">
+            <strong>Error al cargar vocabulario</strong><br>
+            Por favor, recarga la página. Si el problema persiste, contacta al administrador.
+          </div>
+        `;
+      }
+    }
+
+    // Run on page load
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
