@@ -154,15 +154,22 @@
     }
 
     .word-target.hidden {
-      color: transparent;
+      position: relative;
       user-select: none;
+      color: transparent;
+    }
+
+    .word-target.hidden::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background: linear-gradient(90deg, #d1d5db 0%, #9ca3af 50%, #d1d5db 100%);
       background-size: 200% 100%;
       animation: shimmer 2s infinite;
       border-radius: 4px;
-      display: inline-block;
-      min-width: 120px;
-      height: 1.5rem;
     }
 
     @keyframes shimmer {
@@ -174,6 +181,10 @@
       font-weight: 700;
       color: var(--color-text-muted);
       margin-right: 0.25rem;
+    }
+
+    .word-target.hidden .gender-indicator {
+      color: transparent;
     }
 
     .input-group {
@@ -833,7 +844,8 @@
         feedbackEl.className = 'feedback correct';
       } else {
         input.className = 'incorrect';
-        feedbackEl.textContent = `✗ Incorrecto (esperado: ${input.dataset.answer})`;
+        const firstLetter = input.dataset.answer.charAt(0);
+        feedbackEl.textContent = `✗ Incorrecto (pista: ${firstLetter}...)`;
         feedbackEl.className = 'feedback incorrect';
       }
     }
@@ -859,13 +871,12 @@
     function createWordCard(word, type, index) {
       const hiddenClass = state.revealed ? 'revealed' : 'hidden';
       const isNoun = type === 'noun';
-      const genderDisplay = isNoun ? `<span class="gender-indicator">${word.gender}</span> ` : '';
       const germanAnswer = isNoun ? `${word.gender} ${word.german}` : word.german;
 
       return `
         <div class="card" data-type="${type}" data-index="${index}">
           <div class="word-target ${hiddenClass}">
-            ${genderDisplay}${word.german}
+            ${isNoun ? `<span class="gender-indicator">${word.gender}</span> ` : ''}${word.german}
           </div>
           <div class="input-group">
             <label>Alemán${isNoun ? ' (con artículo)' : ''}:</label>
@@ -873,20 +884,13 @@
               type="text"
               data-validate-id="${type}-${index}-german"
               data-answer="${germanAnswer}"
-              placeholder="${isNoun ? 'das Haus' : 'groß'}"
+              placeholder="${isNoun ? 'Ej: der Mann' : 'Ej: schön'}"
             />
             <div class="feedback"></div>
           </div>
-          <div class="word-target ${hiddenClass}">${word.spanish}</div>
-          <div class="input-group">
-            <label>Español:</label>
-            <input
-              type="text"
-              data-validate-id="${type}-${index}-spanish"
-              data-answer="${word.spanish}"
-              placeholder="${isNoun ? 'casa' : 'grande'}"
-            />
-            <div class="feedback"></div>
+          <div style="margin-top: var(--spacing-sm);">
+            <span style="font-size: 0.875rem; color: var(--color-text-muted);">Español:</span>
+            <span style="font-weight: 600; color: var(--color-text); margin-left: 0.5rem;">${word.spanish}</span>
           </div>
         </div>
       `;
@@ -909,7 +913,7 @@
                       type="text"
                       data-validate-id="verb-${index}-${tense}-${conjIdx}"
                       data-answer="${conj.form}"
-                      placeholder="${conj.form}"
+                      placeholder="..."
                     />
                     <div class="feedback"></div>
                   </div>
@@ -923,7 +927,10 @@
       return `
         <div class="verb-card" data-type="verb" data-index="${index}">
           <h3 class="word-target ${hiddenClass}">${verb.infinitive}</h3>
-          <p class="word-target ${hiddenClass}">${verb.spanish}</p>
+          <p style="font-size: 1rem; color: var(--color-text-muted); margin-bottom: var(--spacing-md);">
+            <span style="font-size: 0.875rem;">Español:</span>
+            <span style="font-weight: 600; color: var(--color-text);">${verb.spanish}</span>
+          </p>
 
           <div class="input-group">
             <label>Infinitivo (Alemán):</label>
@@ -931,7 +938,7 @@
               type="text"
               data-validate-id="verb-${index}-infinitive"
               data-answer="${verb.infinitive}"
-              placeholder="${verb.infinitive}"
+              placeholder="Ej: machen"
             />
             <div class="feedback"></div>
           </div>
